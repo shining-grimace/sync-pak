@@ -68,6 +68,7 @@ fun Exec.configureRustEnvironment(rustTarget: String) {
     environment("JAVA_HOME", javaHome)
     environment("ANDROID_HOME", sdkRoot)
     environment("ANDROID_SDK_ROOT", sdkRoot)
+    environment("ANDROID_NDK", ndkRoot)
     environment("ANDROID_NDK_HOME", ndkRoot)
     environment("ANDROID_NDK_ROOT", ndkRoot)
     environment("ANDROID_JAR", androidJar.absolutePath)

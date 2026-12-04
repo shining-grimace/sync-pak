@@ -7,8 +7,8 @@ compiles against SDK 37.2, and includes the ARM64 and x86_64 ABIs. The package i
 ## Local debug build
 
 Install Rust's AArch64 and x86_64 Android targets, Android SDK platform 37.2, Android build tools 36.0.0,
-a side-by-side Android NDK, and JDK 17 or newer. The build uses `ANDROID_NDK_HOME` or
-`ANDROID_NDK_ROOT` when set; otherwise it selects the highest installed NDK below the SDK.
+Android NDK 30.0.16248370, and JDK 17 or newer. The build uses that pinned NDK from
+the SDK's `ndk/30.0.16248370` directory.
 Set `ANDROID_HOME` if the SDK is not in `$HOME/Android/Sdk`, then run:
 
 ```text
@@ -21,6 +21,12 @@ environment setup is required. The Cargo task receives the SDK selected by Gradl
 running Gradle as `JAVA_HOME`, and the compile SDK's `android.jar` as `ANDROID_JAR`. This is important
 because Android Studio does not necessarily export its bundled JDK to child processes even
 though Gradle itself is already using that JDK.
+
+The Cargo task also exports the selected NDK as `ANDROID_NDK`, `ANDROID_NDK_HOME`,
+and `ANDROID_NDK_ROOT`. Skia requires `ANDROID_NDK` when it falls back to a source
+build. If downloading its prebuilt binaries fails with `Could not resolve host:
+github.com`, restore DNS/network access for the Android Studio build process;
+the source build also needs network access to fetch its dependencies.
 
 The debug APK is written to `android/app/build/outputs/apk/debug/app-debug.apk`. This package
 includes native libraries for ARM64 devices and x86_64 emulators or ChromeOS devices. It
