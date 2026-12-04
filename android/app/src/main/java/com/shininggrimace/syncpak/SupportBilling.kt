@@ -9,7 +9,10 @@ internal class SupportBilling(
     private val activity: Activity,
     private val changed: (SupportState) -> Unit,
 ) : PurchasesUpdatedListener, BillingClientStateListener {
-    private val productId = BuildConfig.BUY_ME_A_COFFEEE_PRODUCT_ID
+
+    // One-time, non-consumable product
+    private val productId = "buy_me_a_coffee"
+
     private val preferences = activity.getSharedPreferences("support-purchase", Context.MODE_PRIVATE)
     private var state = if (preferences.getBoolean(productId, false)) SupportState(SupportState.OWNED)
         else SupportState()

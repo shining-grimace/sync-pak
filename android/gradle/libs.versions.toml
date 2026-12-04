@@ -1,5 +1,5 @@
 [versions]
-androidGradlePlugin = "9.4.1"
+androidGradlePlugin = "9.5.3"
 tlsVerifier = "0.1.1" # Match version from Cargo.lock
 googleAds = "1.5.0"
 googleUmp = "4.0.0"
