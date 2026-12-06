@@ -11,7 +11,10 @@ Build with `./android/gradlew --project-dir android :app:assembleDebug`. The APK
    preview-enabled connection asks for create-only consent, and the unverified
    entry offers **Verify in app**.
 3. Check the widget's icon, app name, connection selector, Run button and explanation
-   fit at its default size. Resize it. Check long names, large text, empty lists, and screen-reader labels. An empty widget should offer **Open SyncPak**.
+   fit at its default size. Resize it down to its minimum height (112dp) and confirm
+   the same layout remains, including the logo above the connection selector. Check
+   long names, large text, empty lists, and screen-reader labels. An empty widget
+   should offer **Open SyncPak**.
 4. Close the app without force-stopping it. Tap Run on a widget. Confirm no app screen
    opens, the foreground notification appears, and all widgets hide Run. Widgets
    selecting the active connection show Running in place of the explanation.
@@ -40,7 +43,9 @@ Build with `./android/gradlew --project-dir android :app:assembleDebug`. The APK
     denied and granted; saved results must remain accessible in either case.
 12. Select Light and Dark in the app's appearance settings, including selections
     opposite to the phone's theme. All widget instances should use the app's primary colour
-    for their outlines, text and icons, with its app background as the fill. Select
+    for their outlines, text and icons, with its app background as the fill. Check
+    the outline remains clearly visible around all four rounded corners and straight
+    edges at each widget size. Select
     System and switch the phone's theme with the app open and closed. Check disabled
     Run buttons remain distinguishable and widget sizes remain unchanged.
 13. Open the connection picker with each app appearance selection (Light, Dark and

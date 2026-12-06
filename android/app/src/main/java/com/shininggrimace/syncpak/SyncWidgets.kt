@@ -15,7 +15,6 @@ import java.util.concurrent.Executors
 object SyncWidgets {
     const val PREFERENCES = "sync_widgets"
     fun createOnlyKey(id: Int) = "create_only:$id"
-    private const val EXPANDED_MIN_HEIGHT_DP = 112
     private val executor = Executors.newSingleThreadExecutor()
     private val flags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
     fun refresh(context: Context) {
@@ -36,18 +35,15 @@ object SyncWidgets {
         val manager = AppWidgetManager.getInstance(context)
         for (provider in providers()) {
             manager.getAppWidgetIds(ComponentName(context, provider)).forEach { id ->
-                val height = manager.getAppWidgetOptions(id)
-                    .getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT)
-                val compact = height in 1 until EXPANDED_MIN_HEIGHT_DP
-                manager.updateAppWidget(id, render(context, state, id, compact))
+                manager.updateAppWidget(id, render(context, state, id))
             }
         }
     }
-    private fun render(context: Context, state: JSONObject, id: Int, compact: Boolean): RemoteViews {
+    private fun render(context: Context, state: JSONObject, id: Int): RemoteViews {
         val layout = when (WidgetAppearance.preference(context)) {
-            "light" -> if (compact) R.layout.widget_sync_compact_light else R.layout.widget_sync_light
-            "dark" -> if (compact) R.layout.widget_sync_compact_dark else R.layout.widget_sync_dark
-            else -> if (compact) R.layout.widget_sync_compact else R.layout.widget_sync
+            "light" -> R.layout.widget_sync_light
+            "dark" -> R.layout.widget_sync_dark
+            else -> R.layout.widget_sync
         }
         val views = RemoteViews(context.packageName, layout)
         val preferences = context.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE)
@@ -72,18 +68,17 @@ object SyncWidgets {
             runningHere -> running
             else -> ""
         }
-        val showCompactStatus = compact && busy
-        views.setTextViewText(R.id.widget_connection, if (showCompactStatus) status else name)
+        views.setTextViewText(R.id.widget_connection, name)
         views.setTextViewCompoundDrawablesRelative(
             R.id.widget_connection,
             0,
             0,
-            if (showCompactStatus) 0 else R.drawable.ic_disclosure_triangle,
+            R.drawable.ic_disclosure_triangle,
             0
         )
         views.setContentDescription(
             R.id.widget_connection_picker,
-            if (showCompactStatus) status else "Choose connection. $name"
+            "Choose connection. $name"
         )
         val action = when {
             empty -> "Open SyncPak"
@@ -93,7 +88,7 @@ object SyncWidgets {
         }
         views.setTextViewText(
             R.id.widget_run,
-            if (compact) action.substringBefore(' ') else action
+            action
         )
         views.setContentDescription(R.id.widget_run, action)
         views.setViewVisibility(R.id.widget_run, if (busy) View.GONE else View.VISIBLE)
@@ -109,19 +104,17 @@ object SyncWidgets {
             "setImageAlpha",
             if (runningElsewhere) 115 else 255
         )
-        if (!compact) {
-            views.setTextViewText(R.id.widget_status, status)
-            views.setViewVisibility(R.id.widget_status, if (busy) View.VISIBLE else View.GONE)
-            views.setViewVisibility(R.id.widget_disclaimer, if (busy) View.GONE else View.VISIBLE)
-            views.setBoolean(R.id.widget_app_name, "setEnabled", !runningElsewhere)
-            views.setBoolean(R.id.widget_disclaimer, "setEnabled", !runningElsewhere)
-            views.setTextViewText(
-                R.id.widget_disclaimer,
-                if (state.has("error")) "Connections unavailable. Open SyncPak to check settings."
-                else if (empty) "No connections available for widgets."
-                else ""
-            )
-        }
+        views.setTextViewText(R.id.widget_status, status)
+        views.setViewVisibility(R.id.widget_status, if (busy) View.VISIBLE else View.GONE)
+        views.setViewVisibility(R.id.widget_disclaimer, if (busy) View.GONE else View.VISIBLE)
+        views.setBoolean(R.id.widget_app_name, "setEnabled", !runningElsewhere)
+        views.setBoolean(R.id.widget_disclaimer, "setEnabled", !runningElsewhere)
+        views.setTextViewText(
+            R.id.widget_disclaimer,
+            if (state.has("error")) "Connections unavailable. Open SyncPak to check settings."
+            else if (empty) "No connections available for widgets."
+            else ""
+        )
         val picker = Intent(context, WidgetConnectionPicker::class.java).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id)
             .setData(Uri.parse("syncpak://widget/$id/pick"))
         views.setOnClickPendingIntent(R.id.widget_connection_picker, PendingIntent.getActivity(context, id, picker, flags))
