@@ -5,10 +5,11 @@ Build with `./android/gradlew --project-dir android :app:assembleDebug`. The APK
 
 1. Install the APK on a test device and configure verified upload-only, download-only,
    and both-ways Add Only connections. Use a disposable folder/bucket for transfers.
-   Configure a preview-enabled two-way Mirror and one unverified connection.
+   Configure a preview-enabled two-way Mirror, a preview-enabled Archive with
+   retention set to one archive, and one unverified connection.
 2. Confirm **SyncPak** is the only entry in the launcher's widget picker and defaults
    to 2×2 cells. Add two instances and select different connections. Confirm the
-   preview-enabled connection asks for create-only consent, and the unverified
+   preview-enabled Mirror asks for create-only consent, and the unverified
    entry offers **Verify in app**.
 3. Check the widget's icon, app name, connection selector, Run button and explanation
    fit at its default size. Resize it down to its minimum height (112dp) and confirm
@@ -69,3 +70,8 @@ Automated validation covers Rust admission/eligibility and application-context
 registration, Android target compilation, Kotlin and RemoteViews resource compilation,
 and APK packaging. Real launcher interaction and Android service lifetime require
 this device test; build-time checks cannot establish those behaviors.
+
+16. Select the preview-enabled Archive in a widget. Run it twice and confirm no
+    interactive preview opens, a usable archive is created each time, and only the
+    older archive owned by this connection is pruned according to saved retention.
+    Disable preview and repeat; widget availability and behavior should be unchanged.

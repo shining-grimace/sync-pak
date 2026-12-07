@@ -76,7 +76,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:gravity="center_vertical"
-                android:text="Only connections with preview turned off are available."
+                android:text="Choose a connection to run from this widget."
                 android:textColor="@color/widget_button_foreground"
                 android:textSize="10sp"
                 android:maxLines="2"

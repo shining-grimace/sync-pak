@@ -168,3 +168,32 @@ fn preview_enabled_two_way_mirror_requires_widget_opt_in() {
         Err(RunRequestError::NotVerified)
     );
 }
+
+#[test]
+fn archive_widget_skips_preview_but_keeps_verification_and_direction_checks() {
+    let mut config = config(SyncMode::Archive);
+    let id = config.connections[0].id.as_str().to_owned();
+    config.connections[0].allow_download = false;
+    config.connections[0].keep_last_archives = Some(1);
+    for preview in [true, false] {
+        config.connections[0].show_preview = preview;
+        for consent in [true, false] {
+            let request = RunRequest::widget(&config, &id, consent).unwrap();
+            assert!(request.widget_archive);
+            assert!(!request.widget_create_only);
+            assert_eq!(request.connection.keep_last_archives, Some(1));
+            assert_eq!(request.direction, Direction::Upload);
+        }
+    }
+    config.connections[0].verified = false;
+    assert_eq!(
+        RunRequest::widget(&config, &id, false),
+        Err(RunRequestError::NotVerified)
+    );
+    config.connections[0].verified = true;
+    config.connections[0].allow_download = true;
+    assert_eq!(
+        RunRequest::widget(&config, &id, false),
+        Err(RunRequestError::BothWaysUnsupported)
+    );
+}

@@ -34,11 +34,13 @@ pub struct ConfirmedOperation {
 }
 
 impl ConfirmedOperation {
-    /// Saved no-preview policy authorizes this exact freshly collected plan.
+    /// Saved no-preview policy or an archive widget authorizes this freshly collected plan.
     pub fn from_automatic(request: RunRequest, preflight: Preflight) -> Result<Self, StartError> {
         if (request.connection.mode == crate::configuration::SyncMode::Mirror
             && request.direction == crate::preflight::planning::Direction::BothWays)
-            || request.connection.show_preview
+            || (request.connection.show_preview
+                && !(request.widget_archive
+                    && request.connection.mode == crate::configuration::SyncMode::Archive))
             || request.connection.mode != preflight.plan().mode()
             || request.direction != preflight.plan().direction()
         {

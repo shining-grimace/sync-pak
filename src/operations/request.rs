@@ -12,6 +12,7 @@ pub struct RunRequest {
     pub provider: ProviderConfig,
     pub direction: Direction,
     pub widget_create_only: bool,
+    pub widget_archive: bool,
 }
 
 impl RunRequest {
@@ -37,16 +38,19 @@ impl RunRequest {
         connection_id: &str,
         create_only: bool,
     ) -> Result<Self, RunRequestError> {
-        if !create_only {
-            return Self::automatic(config, connection_id);
-        }
         let connection = config
             .connections
             .iter()
             .find(|c| c.id.as_str() == connection_id)
             .ok_or(RunRequestError::ConnectionNotFound)?;
         if connection.mode == SyncMode::Archive {
-            return Err(RunRequestError::PreviewRequired);
+            let mut request =
+                Self::from_config(config, connection_id, Self::saved_direction(connection)?)?;
+            request.widget_archive = true;
+            return Ok(request);
+        }
+        if !create_only {
+            return Self::automatic(config, connection_id);
         }
         let mut request =
             Self::from_config(config, connection_id, Self::saved_direction(connection)?)?;
@@ -98,6 +102,7 @@ impl RunRequest {
             provider,
             direction,
             widget_create_only: false,
+            widget_archive: false,
         })
     }
 }

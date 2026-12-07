@@ -12,12 +12,11 @@ pub fn available(config: &AppConfig) -> Vec<WidgetConnection> {
     config
         .connections
         .iter()
-        .filter(|c| !c.show_preview || c.mode != crate::configuration::SyncMode::Archive)
         .map(|c| WidgetConnection {
             id: c.id.as_str().into(),
             name: c.name.clone(),
             verified: c.verified,
-            requires_opt_in: c.show_preview,
+            requires_opt_in: c.show_preview && c.mode != crate::configuration::SyncMode::Archive,
         })
         .collect()
 }
@@ -25,12 +24,13 @@ pub fn available(config: &AppConfig) -> Vec<WidgetConnection> {
 mod tests {
     use super::*;
     #[test]
-    fn picker_flags_preview_connections_and_omits_preview_archives() {
+    fn picker_flags_preview_syncs_and_includes_preview_archives() {
         let mut config = crate::configuration::lists::tests::config();
         config.connections[0].show_preview = true;
         assert!(available(&config)[0].requires_opt_in);
         config.connections[0].mode = crate::configuration::SyncMode::Archive;
-        assert!(available(&config).is_empty());
+        assert_eq!(available(&config).len(), 1);
+        assert!(!available(&config)[0].requires_opt_in);
         config.connections[0].show_preview = false;
         assert!(available(&config)[0].verified);
         assert!(!available(&config)[0].requires_opt_in);

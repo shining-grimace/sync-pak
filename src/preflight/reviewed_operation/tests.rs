@@ -15,6 +15,7 @@ fn request() -> RunRequest {
     let provider_id = ProviderId::new();
     RunRequest {
         widget_create_only: false,
+        widget_archive: false,
         connection: ConnectionConfig {
             last_run: None,
             transport: None,
@@ -132,4 +133,39 @@ fn confirmation_retains_the_reviewed_request_and_plan() {
         request.connection.id.as_str()
     );
     assert_eq!(confirmed.operation_plan().mode, SyncMode::Mirror);
+}
+
+#[test]
+fn widget_archive_policy_authorizes_preview_enabled_archive_only() {
+    let mut request = request();
+    request.widget_archive = true;
+    // The archive exception must not authorize preview-enabled Mirror operations.
+    assert_eq!(
+        super::ConfirmedOperation::from_automatic(request.clone(), preflight()),
+        Err(StartError::AcknowledgementRequired)
+    );
+    request.connection.mode = SyncMode::Archive;
+    request.connection.keep_last_archives = Some(1);
+    let empty = Inventory::default();
+    let plan = build_preflight(
+        SyncMode::Archive,
+        Direction::Upload,
+        &empty,
+        CaseSensitivity::Sensitive,
+        &empty,
+        CaseSensitivity::Sensitive,
+    )
+    .unwrap();
+    request.widget_archive = false;
+    assert_eq!(
+        super::ConfirmedOperation::from_automatic(request.clone(), plan.clone()),
+        Err(StartError::AcknowledgementRequired)
+    );
+    request.widget_archive = true;
+    let confirmed = super::ConfirmedOperation::from_automatic(request, plan).unwrap();
+    assert_eq!(confirmed.request().connection.keep_last_archives, Some(1));
+    assert!(matches!(
+        confirmed.preflight().preflight().plan().actions(),
+        [crate::preflight::planning::PlannedAction::CreateArchive { .. }]
+    ));
 }

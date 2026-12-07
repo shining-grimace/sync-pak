@@ -7,7 +7,8 @@ changing pages. It uses the saved allowed directions: upload, download, or both
 for Add Only. Interactive Mirror also supports both directions, with per-file
 approval. Mirror and Archive require a single allowed direction when preview
 is disabled. The form warns about destructive Mirror operations. Android widgets
-can use a separate create-only policy for preview-enabled syncs.
+use a separate create-only policy for preview-enabled Add Only and Mirror syncs;
+Archive widgets run without interactive preview using saved retention settings.
 
 The required `show_preview` boolean is stored in settings and portable connection
 lists. There is no configuration migration or missing-field fallback.
@@ -56,21 +57,21 @@ file. Storage failures are reported, with session results still accessible.
 ## Android widgets
 
 The launcher offers **SyncPak** (icon, name, connection picker, explanation and
-Run) and **SyncPak Compact** (icon, connection picker and Run). Tap the connection
+Run). Tap the connection
 name to configure or change a widget. Each widget remembers its own selection.
 Preview-enabled Add Only and Mirror connections require an opt-in during widget setup.
 The widget preflights every run. In two-way Mirror it assigns Keep to new files on
 either side. Overwrites, deletions and unresolved changes stop the entire run before
-any transfers. Preview-enabled Archive connections remain unavailable in the picker
-because archive retention can delete existing archives. Unverified entries can be
+any transfers for those modes. Archive connections are always available regardless
+of the preview setting. Widget archive runs skip interactive preview and apply the
+saved retention setting, including deletion of older archives. Unverified entries can be
 selected, and their button opens SyncPak for verification.
 
 A Run PendingIntent targets the non-exported foreground service directly. No
 Activity is opened. The service submits a connection ID through the same coordinator
 as the app, revalidating the selected widget connection, consent, verification and
 allowed directions. The opt-in is stored per widget. All
-widgets hide Run while any connection is preparing or running. The compact
-widget replaces its picker text with the running connection's name during a run.
+widgets hide Run while any connection is preparing or running.
 An empty widget provides an Open SyncPak action.
 
 Application owns the JNI host, document-tree adapter, network permission checks,
@@ -90,7 +91,7 @@ already completed. Background uploads under this policy require documented
 conditional-write support on the configured endpoint. Notifications require the system's notification permission;
 the widget picker requests it on Android 13 and later. File observation and worker
 completion callbacks refresh all widget instances when settings or run state change.
-Preview-enabled connections remain protected even if a widget's old Run intent is
+Preview-enabled Add Only and Mirror connections remain protected even if a widget's old Run intent is
 used after the setting changes. Unfinished work is never automatically replayed.
 
 See [the widget device checklist](android-widgets.md) for launcher and cold-start

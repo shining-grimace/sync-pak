@@ -29,7 +29,7 @@ class WidgetConnectionPicker : Activity() {
         }
         val padding = (20 * resources.displayMetrics.density).toInt()
         val panel = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(padding, padding, padding, padding) }
-        panel.addView(TextView(this).apply { text = "Choose a connection for this widget. Preview-enabled syncs can run here when no files need to be overwritten or deleted. Verify unverified connections in SyncPak before running."; setPadding(0, padding, 0, padding) })
+        panel.addView(TextView(this).apply { text = "Choose a connection for this widget. Archive connections run without preview and apply their saved retention setting, which may delete older archives. Preview-enabled Add Only and Mirror connections can run here when no files need to be overwritten or deleted. Verify unverified connections in SyncPak before running."; setPadding(0, padding, 0, padding) })
         val emptyMessage = TextView(this).apply { visibility = View.GONE }
         panel.addView(emptyMessage)
         val list = ListView(this)
