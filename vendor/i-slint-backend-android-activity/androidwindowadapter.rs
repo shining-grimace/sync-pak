@@ -26,6 +26,9 @@ use std::cell::Cell;
 use std::rc::Rc;
 use std::sync::Arc;
 
+#[cfg(feature = "native-activity")]
+mod ime_action;
+
 struct LongPressDetection {
     _timer: Timer,
     position: LogicalPosition,
@@ -51,6 +54,9 @@ pub struct AndroidWindowAdapter {
     dispatching_ime_edit: Cell<bool>,
     #[cfg(feature = "native-activity")]
     pending_ime_update: RefCell<Option<i_slint_core::window::InputMethodProperties>>,
+
+    #[cfg(feature = "native-activity")]
+    ime_action: Cell<ime_action::ImeAction>,
 
     long_press: RefCell<Option<LongPressDetection>>,
     last_pressed_state: Cell<ButtonState>,
@@ -95,6 +101,7 @@ impl i_slint_core::window::WindowAdapterInternal for AndroidWindowAdapter {
         match request {
             InputMethodRequest::Enable(props) => {
                 self.pending_ime_update.take();
+                self.refresh_ime_action();
                 self.java_helper
                     .set_imm_data(
                         &props,
@@ -201,6 +208,8 @@ impl AndroidWindowAdapter {
             dispatching_ime_edit: Cell::new(false),
             #[cfg(feature = "native-activity")]
             pending_ime_update: RefCell::default(),
+            #[cfg(feature = "native-activity")]
+            ime_action: Cell::default(),
             long_press: RefCell::default(),
             last_pressed_state: Cell::new(ButtonState(0)),
         })
@@ -566,6 +575,8 @@ impl AndroidWindowAdapter {
     }
 
     pub fn do_render(&self) -> Result<(), PlatformError> {
+        #[cfg(feature = "native-activity")]
+        self.refresh_ime_action();
         if let Some(win) = self.app.native_window() {
             let o = self.offset.get();
             let _ = self.renderer.render_transformed_with_post_callback(

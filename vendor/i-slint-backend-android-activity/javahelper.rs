@@ -78,6 +78,10 @@ bind_java_type! {
             name = "set_handle_color",
             sig = (color: jint),
         },
+        fn set_ime_action {
+            name = "set_ime_action",
+            sig = (action: jint),
+        },
         fn set_imm_data {
             name = "set_imm_data",
             sig = (
@@ -140,6 +144,10 @@ bind_java_type! {
         pub static fn set_font_scale {
             sig = (font_scale: jfloat) -> (),
             fn = callback_set_font_scale,
+        },
+        pub static fn perform_editor_action {
+            sig = (next: jboolean) -> (),
+            fn = callback_perform_editor_action,
         },
         pub static fn update_text {
             sig = (
@@ -392,6 +400,10 @@ impl JavaHelper {
         )
     }
 
+    pub fn set_ime_action(&self, action: i32) -> Result<(), jni::errors::Error> {
+        self.with_jni_env(|env, helper| helper.set_ime_action(env, action))
+    }
+
     pub fn set_imm_data(
         &self,
         data: &i_slint_core::window::InputMethodProperties,
@@ -555,6 +567,20 @@ impl JavaHelper {
     pub fn finish_activity(&self) -> Result<(), jni::errors::Error> {
         self.with_jni_env(|env, helper| helper.finish_activity(env))
     }
+}
+
+fn callback_perform_editor_action<'local>(
+    _env: &mut Env<'local>,
+    _class: JClass<'local>,
+    next: bool,
+) -> Result<(), jni::errors::Error> {
+    i_slint_core::api::invoke_from_event_loop(move || {
+        if let Some(adaptor) = CURRENT_WINDOW.with_borrow(|window| window.upgrade()) {
+            adaptor.perform_ime_action(next);
+        }
+    })
+    .unwrap();
+    Ok(())
 }
 
 fn callback_update_text<'local>(

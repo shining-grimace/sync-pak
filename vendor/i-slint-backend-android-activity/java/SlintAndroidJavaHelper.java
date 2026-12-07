@@ -124,6 +124,7 @@ class InputHandle extends ImageView {
 }
 
 class SlintInputView extends View {
+    private int mImeAction = EditorInfo.IME_ACTION_UNSPECIFIED;
     private int mInputType = EditorInfo.TYPE_CLASS_TEXT;
     private SlintEditable mEditable = new SlintEditable("", 0, 0);
 
@@ -173,13 +174,26 @@ class SlintInputView extends View {
     public InputConnection onCreateInputConnection(EditorInfo outAttrs) {
         SlintEditable editable = mEditable;
         outAttrs.inputType = mInputType;
-        outAttrs.imeOptions = EditorInfo.IME_FLAG_NO_EXTRACT_UI;
+        outAttrs.imeOptions = EditorInfo.IME_FLAG_NO_EXTRACT_UI | mImeAction;
         outAttrs.initialSelStart = Selection.getSelectionStart(editable);
         outAttrs.initialSelEnd = Selection.getSelectionEnd(editable);
         return new BaseInputConnection(this, true) {
             @Override
             public Editable getEditable() {
                 return editable;
+            }
+
+            @Override
+            public boolean performEditorAction(int action) {
+                if (action != EditorInfo.IME_ACTION_NEXT && action != EditorInfo.IME_ACTION_DONE) {
+                    return super.performEditorAction(action);
+                }
+                if (editable == mEditable && action == mImeAction) {
+                    finishComposingText();
+                    editable.notifyChanged();
+                    SlintAndroidJavaHelper.performEditorAction(action == EditorInfo.IME_ACTION_NEXT);
+                }
+                return true;
             }
 
             @Override
@@ -206,6 +220,15 @@ class SlintInputView extends View {
                 return super.endBatchEdit();
             }
         };
+    }
+
+    public void setImeAction(int action) {
+        if (mImeAction == action) {
+            return;
+        }
+        mImeAction = action;
+        InputMethodManager imm = (InputMethodManager) getContext().getSystemService(Context.INPUT_METHOD_SERVICE);
+        imm.restartInput(this);
     }
 
     public void setText(String text, int selectionStart, int selectionEnd, int inputType) {
@@ -564,6 +587,8 @@ public class SlintAndroidJavaHelper {
         });
     }
 
+    static public native void performEditorAction(boolean next);
+
     static public native void updateText(String text, int cursorPosition, int anchorPosition);
 
     static public native void setNightMode(int nightMode);
@@ -579,6 +604,12 @@ public class SlintAndroidJavaHelper {
     static public native void setInsets(int window_top, int window_left, int window_bottom, int window_right,
             int safe_area_top, int safe_area_left, int safe_area_bottom, int safe_area_right,
             int keyboard_top, int keyboard_left, int keyboard_bottom, int keyboard_right);
+
+    public void set_ime_action(int action) {
+        int editorAction = action == 1 ? EditorInfo.IME_ACTION_NEXT
+                : action == 2 ? EditorInfo.IME_ACTION_DONE : EditorInfo.IME_ACTION_UNSPECIFIED;
+        mActivity.runOnUiThread(() -> mInputView.setImeAction(editorAction));
+    }
 
     public void set_imm_data(String text, int cursor_position, int anchor_position,
             int cur_x, int cur_y, int anchor_x, int anchor_y, int cursor_height, int input_type,
