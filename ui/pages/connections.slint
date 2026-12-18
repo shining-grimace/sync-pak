@@ -207,6 +207,16 @@ export component ConnectionsPage inherits CenteredPageRoot {
                         spacing: Dimensions.card-element-spacing;
                         HorizontalLayout {
                             spacing: Dimensions.card-element-spacing;
+                            if root.width >= Dimensions.medium-layout-breakpoint: Image {
+                                accessible-label: connection.mode == 2 ? "Archive destination" : "Connected folders";
+                                width: 32px;
+                                height: 32px;
+                                colorize: Colors.secondary-accent;
+                                source: connection.mode == 2
+                                    ? @image-url("../../assets/images/archive.svg")
+                                    : @image-url("../../assets/images/exchange.svg");
+                            }
+
                             SectionHeadingLabel {
                                 text: connection.name;
                             }
@@ -248,12 +258,6 @@ export component ConnectionsPage inherits CenteredPageRoot {
                             DescriptionLabel {
                                 preferred-width: 0px;
                                 text: "This device: " + connection.local-path;
-                            }
-
-                            SectionHeadingLabel {
-                                accessible-label: connection.mode == 2 ? "Archive destination" : "Connected folders";
-                                horizontal-stretch: 0;
-                                text: connection.mode == 2 ? "▣" : "⇄";
                             }
 
                             DescriptionLabel {

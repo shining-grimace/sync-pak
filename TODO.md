@@ -1,10 +1,8 @@
 
 - Branding: update the app icon with a silver lining on the cloud (using SVG gradient)
 - Branding: Make the screenshot background and the Play Store banner more "gritty"
-- Android tablet (desktop experience running on Android) there are shoddy-looking icons on Connections (check add-only and archive connections separately)
+- New Connection form: when Archive is the selected mode, the Allowed Directions field should have radio-style buttons rather than checkbox-style buttons (don't change them visually, only their behaviour)
 - Add a terms of use to the website, and link it in the app, accepting no liability for potential loss of data
-- Add Google package to AdMob once published on Google Play
-- Add app-ads.txt to developer site once requirements are met
 - Make sure the roadmap's key points are all implemented
 
 Next version:
