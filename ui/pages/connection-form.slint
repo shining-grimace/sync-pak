@@ -290,6 +290,12 @@ export component ConnectionFormPage inherits Rectangle {
                     model: ["Add-only", "Mirror", "Archive"];
                     current-index <=> root.connection-form-mode;
                     enabled: !root.connection-verifying && !root.folder-picker-open;
+                    selected => {
+                        if self.current-index == 2 && root.connection-form-allow-upload == root.connection-form-allow-download {
+                            root.connection-form-allow-upload = true;
+                            root.connection-form-allow-download = false;
+                        }
+                    }
                 }
 
                 if connection-mode.current-index == 0: DescriptionLabel {
@@ -331,7 +337,12 @@ export component ConnectionFormPage inherits Rectangle {
                         selected: root.connection-form-allow-upload;
                         enabled: !root.connection-verifying && !root.folder-picker-open;
                         clicked => {
-                            root.connection-form-allow-upload = !root.connection-form-allow-upload;
+                            if root.connection-form-mode == 2 {
+                                root.connection-form-allow-upload = true;
+                                root.connection-form-allow-download = false;
+                            } else {
+                                root.connection-form-allow-upload = !root.connection-form-allow-upload;
+                            }
                         }
                     }
                     ToggleButton {
@@ -339,7 +350,12 @@ export component ConnectionFormPage inherits Rectangle {
                         selected: root.connection-form-allow-download;
                         enabled: !root.connection-verifying && !root.folder-picker-open;
                         clicked => {
-                            root.connection-form-allow-download = !root.connection-form-allow-download;
+                            if root.connection-form-mode == 2 {
+                                root.connection-form-allow-download = true;
+                                root.connection-form-allow-upload = false;
+                            } else {
+                                root.connection-form-allow-download = !root.connection-form-allow-download;
+                            }
                         }
                     }
                 }
