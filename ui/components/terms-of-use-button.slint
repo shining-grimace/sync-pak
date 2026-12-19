@@ -1,0 +1,14 @@
+import { ExpandedSecondaryActionButton } from "action-buttons.slint";
+
+export component TermsOfUseButton inherits ExpandedSecondaryActionButton {
+    accessible-label: "Open SyncPak's Terms of Use in your browser";
+    text: "Terms of Use";
+
+    function open-terms-of-use() {
+        Platform.open-url("https://shininggrimace.com/syncpak/terms-of-service");
+    }
+
+    clicked => {
+        root.open-terms-of-use();
+    }
+}

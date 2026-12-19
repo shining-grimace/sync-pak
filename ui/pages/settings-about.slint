@@ -1,3 +1,4 @@
+import { TermsOfUseButton } from "../components/terms-of-use-button.slint";
 import { Dimensions } from "../dimensions.slint";
 import { SectionHeadingLabel } from "../components/section-heading-label.slint";
 import { DescriptionLabel } from "../components/description-label.slint";
@@ -42,13 +43,10 @@ export component SettingsAboutSection inherits VerticalLayout {
         if !root.is-android: AboutSlint {}
     }
 
-    DescriptionLabel {
-        text: "Bug reports and feature requests should be submitted on the source code repository on GitHub.";
-    }
-
     HorizontalLayout {
         accessible-role: region;
-        accessible-label: "Source links";
+        accessible-label: "SyncPak website and terms";
+        padding-bottom: Dimensions.section-gap - Dimensions.element-gap;
         spacing: Dimensions.element-gap;
 
         ExpandedSecondaryActionButton {
@@ -58,6 +56,18 @@ export component SettingsAboutSection inherits VerticalLayout {
                 Platform.open-url("https://shininggrimace.com/syncpak")
             }
         }
+
+        TermsOfUseButton {}
+    }
+
+    DescriptionLabel {
+        text: "Bug reports and feature requests should be submitted on the source code repository on GitHub.";
+    }
+
+    HorizontalLayout {
+        accessible-role: region;
+        accessible-label: "Source code and diagnostics";
+        spacing: Dimensions.element-gap;
 
         ExpandedSecondaryActionButton {
             accessible-label: "Open SyncPak source code in your browser";

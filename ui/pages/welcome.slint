@@ -1,3 +1,4 @@
+import { TermsOfUseButton } from "../components/terms-of-use-button.slint";
 import { FooterActionRow } from "../components/list-and-action-layouts.slint";
 import { ProviderGuidanceCard } from "../components/provider-guidance.slint";
 import { Dimensions } from "../dimensions.slint";
@@ -97,14 +98,18 @@ export component WelcomePage inherits CenteredPageRoot {
             }
         }
     }
-    FooterActionRow {
-        if !root.configuration-unavailable: ExpandedPrimaryActionButton {
+    if !root.configuration-unavailable: FooterActionRow {
+        ExpandedPrimaryActionButton {
             accessible-label: "Add your first provider";
             text: "Add Provider";
             clicked => {
                 root.show-add-provider();
             }
         }
+    }
+
+    HorizontalLayout {
+        spacing: Dimensions.element-gap;
 
         ExpandedSecondaryActionButton {
             accessible-label: "Read how SyncPak protects your privacy";
@@ -113,5 +118,7 @@ export component WelcomePage inherits CenteredPageRoot {
                 root.show-privacy();
             }
         }
+
+        TermsOfUseButton {}
     }
 }
