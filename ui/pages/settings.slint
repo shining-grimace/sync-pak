@@ -43,6 +43,8 @@ export component SettingsPage inherits CenteredPageRoot {
         text: "Settings";
     }
     if SettingsState.mode == 0: VerticalLayout {
+        // ScrollView uses the minimum height for its scroll range. Reserve the full preferred size.
+        min-height: self.preferred-height;
         spacing: Dimensions.section-gap;
         SettingsAboutSection {
             is-android: root.is-android;
@@ -140,6 +142,9 @@ export component SettingsPage inherits CenteredPageRoot {
         }
 
         FooterActionRow {
+            // The section spacing already separates this row from the previous controls.
+            padding-top: root.is-android ? 0px : Dimensions.section-gap;
+            padding-bottom: root.is-android ? Dimensions.section-gap : 0px;
             if root.settings-directory != "": ExpandedPrimaryActionButton {
                 accessible-label: "Open settings directory in your file browser";
                 text: "Open Settings Directory";

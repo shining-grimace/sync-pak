@@ -866,12 +866,11 @@ export component AppWindow inherits Window {
                     root.begin-preflight();
                 }
             }
-            if root.width < Dimensions.medium-layout-breakpoint: InfoCard {
+            if root.width < Dimensions.medium-layout-breakpoint: VerticalLayout {
                 accessible-role: navigation;
                 accessible-label: "Primary navigation";
-                background: transparent;
-                border-width: 0px;
-                baseline-height: Dimensions.compact-action-button-height + Dimensions.card-padding * 2;
+                padding: root.is-android ? 0px : Dimensions.card-padding;
+                vertical-stretch: 0;
                 HorizontalLayout {
                     spacing: Dimensions.card-element-spacing;
                     MobileNavMenuButton {
